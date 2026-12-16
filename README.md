@@ -9,7 +9,9 @@ The package holds no data. It calls the public Transita API, so it picks up visa
 There are two ways to connect:
 
 - **Hosted:** `https://transita.app/api/mcp` (Streamable HTTP, no auth). Nothing to install.
-- **Local:** `npx -y @transita/mcp-server` (stdio). Needs Node 20 or newer.
+- **Local:** `npx -y @transita/mcp-server@0.2.0` (stdio). Needs Node 20 or newer.
+
+[Glama connector](https://glama.ai/mcp/connectors/io.github.snenenenenenene/transita-mcp-server) · [Glama server listing and quality score](https://glama.ai/mcp/servers/snenenenenenene/transita-mcp-server)
 
 ## Install
 
@@ -24,7 +26,7 @@ claude mcp add --transport http transita https://transita.app/api/mcp
 Local:
 
 ```bash
-claude mcp add transita -- npx -y @transita/mcp-server
+claude mcp add transita -- npx -y @transita/mcp-server@0.2.0
 ```
 
 Add `--scope user` to make it available in every project. Run `/mcp` to check it connected.
@@ -40,7 +42,7 @@ Local: edit `~/Library/Application Support/Claude/claude_desktop_config.json` on
   "mcpServers": {
     "transita": {
       "command": "npx",
-      "args": ["-y", "@transita/mcp-server"]
+      "args": ["-y", "@transita/mcp-server@0.2.0"]
     }
   }
 }
@@ -64,13 +66,15 @@ Add this to `~/.cursor/mcp.json` for all projects, or `.cursor/mcp.json` for one
 }
 ```
 
-For the local version, replace the `url` line with `"command": "npx", "args": ["-y", "@transita/mcp-server"]`.
+For the local version, replace the `url` line with `"command": "npx", "args": ["-y", "@transita/mcp-server@0.2.0"]`.
 
 ### Cline, Continue, Zed and others
 
-Any client that takes a stdio command works with `command: npx` and `args: ["-y", "@transita/mcp-server"]`. Clients that support Streamable HTTP can use `https://transita.app/api/mcp` instead.
+Any client that takes a stdio command works with `command: npx` and `args: ["-y", "@transita/mcp-server@0.2.0"]`. Clients that support Streamable HTTP can use `https://transita.app/api/mcp` instead.
 
 ## Tools
+
+The hosted endpoint and npm 0.2.0 expose 15 tools. The table shows six examples from this older mirror. See the [complete tool reference](https://transita.app/mcp).
 
 | Tool | What it does |
 |---|---|

@@ -3,6 +3,7 @@ import {
   type McpServer,
 } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { fetchJson } from "../api.js";
+import { VISAS_RESOURCE, VISA_RESOURCE, visaIndex } from "../contract.js";
 import type { CountryConfig, NationalityPageData, VisaEntry } from "../types.js";
 
 interface VisasResponse {
@@ -23,24 +24,37 @@ interface NationalityResponse {
 
 export function registerResources(server: McpServer): void {
   server.registerResource(
-    "transita-visas",
-    "transita://visas",
-    {
-      title: "Transita visa catalogue",
-      description:
-        "Full active list of every visa pathway Transita scores. Refreshed monthly.",
-      mimeType: "application/json",
-    },
+    VISAS_RESOURCE.name,
+    VISAS_RESOURCE.uri,
+    { title: VISAS_RESOURCE.title, description: VISAS_RESOURCE.description, mimeType: "application/json" },
     async (uri) => {
       const data = await fetchJson<VisasResponse>("/api/visas");
       return {
-        contents: [
-          {
-            uri: uri.href,
+        contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify(visaIndex(data.visas)) }],
+      };
+    }
+  );
+
+  server.registerResource(
+    VISA_RESOURCE.name,
+    new ResourceTemplate(VISA_RESOURCE.template, {
+      list: async () => {
+        const data = await fetchJson<VisasResponse>("/api/visas");
+        return {
+          resources: data.visas.map((v) => ({
+            uri: VISA_RESOURCE.template.replace("{id}", v.id),
+            name: `${v.countryFlag} ${v.countryName}: ${v.name}`,
             mimeType: "application/json",
-            text: JSON.stringify(data, null, 2),
-          },
-        ],
+          })),
+        };
+      },
+    }),
+    { title: VISA_RESOURCE.title, description: VISA_RESOURCE.description, mimeType: "application/json" },
+    async (uri, { id }) => {
+      const visaId = Array.isArray(id) ? id[0] : String(id);
+      const data = await fetchJson<{ visa: VisaEntry }>(`/api/visa/${encodeURIComponent(visaId)}`);
+      return {
+        contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify({ visa: data.visa }, null, 2) }],
       };
     }
   );

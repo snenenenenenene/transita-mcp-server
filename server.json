@@ -2,12 +2,12 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.snenenenenenene/transita-mcp-server",
   "title": "Transita",
-  "description": "Match a profile against 100+ visas in 16 countries: eligibility, cost, timeline, intake status.",
+  "description": "Find the visa routes you qualify for in 16 countries, then track one on transita.app.",
   "repository": {
     "url": "https://github.com/snenenenenenene/transita-mcp-server",
     "source": "github"
   },
-  "version": "0.1.7",
+  "version": "0.3.0",
   "websiteUrl": "https://transita.app/mcp",
   "icons": [
     {
@@ -32,7 +32,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@transita/mcp-server",
-      "version": "0.1.7",
+      "version": "0.3.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
@@ -52,7 +52,7 @@
           "format": "string",
           "isRequired": false,
           "isSecret": false,
-          "default": "transita-mcp-server/0.1.7"
+          "default": "transita-mcp-server/0.3.0"
         }
       ]
     }

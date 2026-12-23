@@ -1,5 +1,5 @@
-import { READ_ONLY_TOOL } from "../annotations.js";
-import { z } from "zod/v3";
+import { readOnlyAnnotations } from "../annotations.js";
+import { TOOLS } from "../contract.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { fetchJson } from "../api.js";
 import { siteUrl } from "../links.js";
@@ -24,21 +24,10 @@ const isoDate = (v: string | null): string | null =>
   v ? new Date(v).toISOString().slice(0, 10) : null;
 
 export function registerProgrammeStatus(server: McpServer): void {
+  const { name, title, description, inputSchema } = TOOLS.programme_status;
   server.registerTool(
-    "transita_programme_status",
-    {
-      title: "Programme status (is this visa open now?)",
-      annotations: READ_ONLY_TOOL,
-      description:
-        "Check the live intake status of a single visa pathway: whether it is currently open, the last selection round and cutoff score (for round-based programmes like Express Entry, AU SkillSelect, or the US H-1B lottery), what is expected next, and the official source. Call this before recommending a pathway so you never send a user toward a closed or paused programme. Continuous-intake visas return an 'open' status.",
-      inputSchema: {
-        visa_id: z
-          .string()
-          .describe(
-            "Transita visa id, e.g. 'ca-cec', 'us-h1b'. Use transita_match_visas or the transita://visas resource to discover ids."
-          ),
-      },
-    },
+    name,
+    { title, description, inputSchema, annotations: readOnlyAnnotations(title) },
     async ({ visa_id }) => {
       const s = await fetchJson<Response>(
         `/api/programme-status?visaId=${encodeURIComponent(visa_id)}`

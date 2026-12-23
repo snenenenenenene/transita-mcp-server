@@ -1,5 +1,5 @@
-import { READ_ONLY_TOOL } from "../annotations.js";
-import { z } from "zod/v3";
+import { readOnlyAnnotations } from "../annotations.js";
+import { TOOLS, monthsText } from "../contract.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { fetchJson } from "../api.js";
 import type { VisaEntry } from "../types.js";
@@ -15,23 +15,10 @@ interface Response {
 }
 
 export function registerCompareVisas(server: McpServer): void {
+  const { name, title, description, inputSchema } = TOOLS.compare_visas;
   server.registerTool(
-    "transita_compare_visas",
-    {
-      title: "Compare visas",
-      annotations: READ_ONLY_TOOL,
-      description:
-        "Compare 2-3 visa pathways side-by-side. Returns processing time, cost, validity, PR-pathway, and a delta summary highlighting the fastest, cheapest, and most permanent option.",
-      inputSchema: {
-        visa_ids: z
-          .array(z.string())
-          .min(2)
-          .max(3)
-          .describe(
-            "2-3 Transita visa ids. Discover ids via transita_match_visas or the transita://visas resource."
-          ),
-      },
-    },
+    name,
+    { title, description, inputSchema, annotations: readOnlyAnnotations(title) },
     async ({ visa_ids }) => {
       const ids = visa_ids.map((s) => s.trim()).filter(Boolean);
       const data = await fetchJson<Response>(
@@ -49,9 +36,9 @@ export function registerCompareVisas(server: McpServer): void {
         ...data.visas.map(
           (v) =>
             `\n${v.countryFlag} ${v.countryName} — ${v.name} (${v.code})\n` +
-            `  Processing: ${v.processingTimeMonths.min}-${v.processingTimeMonths.max} months\n` +
-            `  Cost: $${v.costUSD} USD\n` +
-            `  Validity: ${v.validityYears} year(s)\n` +
+            `  Processing: ${v.processingVaries ? v.processingVaries.display : monthsText(v.processingTimeMonths.min, v.processingTimeMonths.max)}\n` +
+            `  Cost: ${v.feeVaries ? v.feeVaries.display : `$${v.costUSD} USD`}\n` +
+            `  Validity: ${v.validityVaries ? v.validityVaries.display : `${v.validityYears} year(s)`}\n` +
             `  Path to PR: ${v.pathToPR ? `yes${v.prTimelineYears != null ? ` (~${v.prTimelineYears}y)` : ""}` : "no"}`
         ),
         "",

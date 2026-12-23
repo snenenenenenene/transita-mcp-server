@@ -43,7 +43,7 @@ export function registerPrompts(server: McpServer): void {
         visa_ids: z
           .string()
           .describe(
-            "Comma-separated Transita visa ids (e.g. 'us-o1a,de-blue-card,pt-d7')."
+            "Comma-separated Transita visa ids (e.g. 'us-o1a,de-eu-blue-card,pt-d7')."
           ),
       },
     },

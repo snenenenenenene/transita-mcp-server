@@ -1,5 +1,5 @@
-import { READ_ONLY_TOOL } from "../annotations.js";
-import { z } from "zod/v3";
+import { readOnlyAnnotations } from "../annotations.js";
+import { TOOLS, monthsText, routeRecordLines, type RouteRecordView } from "../contract.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { fetchJson } from "../api.js";
 import type { ChecklistPreview, VisaEntry } from "../types.js";
@@ -8,24 +8,15 @@ import { siteUrl } from "../links.js";
 interface Response {
   visa: VisaEntry;
   checklistPreview: ChecklistPreview;
+  /** Absent when the API is older than this field. */
+  routeRecord?: RouteRecordView;
 }
 
 export function registerVisaDetails(server: McpServer): void {
+  const { name, title, description, inputSchema } = TOOLS.visa_details;
   server.registerTool(
-    "transita_visa_details",
-    {
-      title: "Visa details",
-      annotations: READ_ONLY_TOOL,
-      description:
-        "Fetch full details for a single visa pathway: eligibility category, processing time, fees, validity, PR timeline, and a free preview of the document checklist (lead time, ancillary cost, first section). The full multi-section checklist is part of Transita's paid action plan, which lives on the website.",
-      inputSchema: {
-        visa_id: z
-          .string()
-          .describe(
-            "Transita visa id, e.g. 'us-o1a', 'es-digital-nomad'. Use transita_match_visas or the transita://visas resource to discover ids."
-          ),
-      },
-    },
+    name,
+    { title, description, inputSchema, annotations: readOnlyAnnotations(title) },
     async ({ visa_id }) => {
       const data = await fetchJson<Response>(
         `/api/visa/${encodeURIComponent(visa_id)}`
@@ -39,12 +30,16 @@ export function registerVisaDetails(server: McpServer): void {
         v.description,
         "",
         `Category: ${v.category}`,
-        `Processing time: ${v.processingTimeMonths.min}-${v.processingTimeMonths.max} months`,
-        `Government fee: $${v.costUSD} USD`,
-        `Validity: ${v.validityYears} year(s)`,
+        `Processing time: ${v.processingVaries ? v.processingVaries.display : monthsText(v.processingTimeMonths.min, v.processingTimeMonths.max)}`,
+        `Government fee: ${v.feeVaries ? v.feeVaries.display : `$${v.costUSD} USD`}`,
+        v.fundsEvidence ? `Proof of funds: ${v.fundsEvidence.display}` : null,
+        `Validity: ${v.validityVaries ? v.validityVaries.display : `${v.validityYears} year(s)`}`,
         `Path to PR: ${v.pathToPR ? "yes" : "no"}${v.prTimelineYears != null ? ` (~${v.prTimelineYears} years)` : ""}`,
         v.requiresEmployerSponsor ? `Requires employer sponsor: yes` : null,
         `Official source: ${v.officialUrl}`,
+        ...(v.pendingChanges ?? []).map(
+          (p) => `Pending change (${p.status.replace(/_/g, " ")}, not in force): ${p.summary} Source: ${p.sourceUrl} (checked ${p.checkedAt})`
+        ),
         "",
         "Document checklist preview (free):",
         `  Start preparing: ${c.leadTime}`,
@@ -58,6 +53,7 @@ export function registerVisaDetails(server: McpServer): void {
         c.totalSections > 1
           ? `  ${c.totalSections - 1} more section(s) available in the full plan: ${paidPlanUrl}`
           : null,
+        ...(data.routeRecord ? routeRecordLines(data.routeRecord) : []),
       ].filter(Boolean);
 
       return {

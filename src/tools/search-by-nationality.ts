@@ -1,5 +1,5 @@
-import { READ_ONLY_TOOL } from "../annotations.js";
-import { z } from "zod/v3";
+import { readOnlyAnnotations } from "../annotations.js";
+import { TOOLS, nationalityToSlug } from "../contract.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { fetchJson } from "../api.js";
 import type { NationalityPageData } from "../types.js";
@@ -14,44 +14,11 @@ interface NationalitiesIndex {
   nationalities: { slug: string; nationality: string; country: string; flag: string }[];
 }
 
-const SLUG_OVERRIDES: Record<string, string> = {
-  america: "american",
-  americans: "american",
-  india: "indian",
-  indians: "indian",
-  brazil: "brazilian",
-  brazilians: "brazilian",
-  uk: "british",
-  britain: "british",
-  britons: "british",
-  germany: "german",
-  germans: "german",
-  france: "french",
-  spain: "spanish",
-};
-
-function nationalityToSlug(input: string): string {
-  const normalized = input.trim().toLowerCase();
-  if (SLUG_OVERRIDES[normalized]) return SLUG_OVERRIDES[normalized];
-  return normalized;
-}
-
 export function registerSearchByNationality(server: McpServer): void {
+  const { name, title, description, inputSchema } = TOOLS.search_by_nationality;
   server.registerTool(
-    "transita_search_by_nationality",
-    {
-      title: "Search visas by nationality",
-      annotations: READ_ONLY_TOOL,
-      description:
-        "List destinations and a suggested visa pathway for citizens of a given country: 4 to 6 destinations, each with key stats, plus an FAQ. Use it when the person asks where they could move and only knows their citizenship. Returns a general list if the nationality has no curated page.",
-      inputSchema: {
-        nationality: z
-          .string()
-          .describe(
-            "Nationality adjective (e.g. 'Indian') or country (e.g. 'India'). Case-insensitive."
-          ),
-      },
-    },
+    name,
+    { title, description, inputSchema, annotations: readOnlyAnnotations(title) },
     async ({ nationality }) => {
       const slug = nationalityToSlug(nationality);
       try {

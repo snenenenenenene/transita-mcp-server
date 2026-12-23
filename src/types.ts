@@ -16,6 +16,14 @@ export interface VisaEntry {
   processingTimeMonths: { min: number; max: number };
   costUSD: number;
   validityYears: number;
+  /** Set when each embassy sets the fee; costUSD is then one example, converted. */
+  feeVaries?: { display: string } | null;
+  validityVaries?: { display: string } | null;
+  /** Set when no fixed processing time is published; print display instead of the range. */
+  processingVaries?: { display: string } | null;
+  /** Announced changes that are NOT in force yet; never the current figure. */
+  pendingChanges?: { summary: string; effectiveFrom: string; status: string; sourceUrl: string; checkedAt: string }[] | null;
+  fundsEvidence?: { display: string } | null;
   pathToPR: boolean;
   prTimelineYears?: number;
   pointsBased: boolean;

@@ -1,5 +1,5 @@
-import { READ_ONLY_TOOL } from "../annotations.js";
-import { z } from "zod/v3";
+import { readOnlyAnnotations } from "../annotations.js";
+import { TOOLS, coverageLines, type CoverageView } from "../contract.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { fetchJson } from "../api.js";
 import type { CountryConfig, VisaEntry } from "../types.js";
@@ -8,24 +8,15 @@ interface Response {
   country: CountryConfig;
   visaCount: number;
   visas: VisaEntry[];
+  /** Absent when the API is older than this field. */
+  coverage?: CoverageView;
 }
 
 export function registerCountryOverview(server: McpServer): void {
+  const { name, title, description, inputSchema } = TOOLS.country_overview;
   server.registerTool(
-    "transita_country_overview",
-    {
-      title: "Country overview",
-      annotations: READ_ONLY_TOOL,
-      description:
-        "Get summary data for a destination country: number of visa pathways, EU member status, score dimensions, drawbacks, top cities with rent ranges, and PR/citizenship timelines.",
-      inputSchema: {
-        country_code: z
-          .string()
-          .describe(
-            "Lowercase country code, e.g. 'us', 'de', 'pt'. List available codes via the transita://countries resource."
-          ),
-      },
-    },
+    name,
+    { title, description, inputSchema, annotations: readOnlyAnnotations(title) },
     async ({ country_code }) => {
       const data = await fetchJson<Response>(
         `/api/country/${encodeURIComponent(country_code.toLowerCase())}`
@@ -50,6 +41,7 @@ export function registerCountryOverview(server: McpServer): void {
         "",
         "Visas available:",
         ...data.visas.map((v) => `  - ${v.code}: ${v.name} (id: ${v.id})`),
+        ...(data.coverage ? coverageLines(data.coverage) : []),
       ];
 
       return {

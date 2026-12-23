@@ -10,7 +10,7 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "declaration": true,
-    "sourceMap": true,
+    "removeComments": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noImplicitReturns": true,

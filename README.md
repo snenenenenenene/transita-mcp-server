@@ -1,5 +1,7 @@
 # @transita/mcp-server
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-snenenenenenene-transita-mcp-server-6c89bd78/badge.svg)](https://www.tensorblock.co/mcp/servers/github-snenenenenenene-transita-mcp-server-6c89bd78)
+
 [Transita](https://transita.app) is the workspace where you run your move abroad. This server is its first step inside Claude, ChatGPT, Cursor, Cline, Zed and any other MCP client: it finds the visa routes you qualify for.
 
 Ask your assistant "where should I move?" and it can match your profile against Transita's visa catalogue, compare routes, score you on a points test, and tell you whether a programme is open right now. Every answer links to the official government source. When you pick a route, you track it on transita.app: document checklist, deadlines, and re-scoring when the rules change.

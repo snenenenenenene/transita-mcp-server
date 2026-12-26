@@ -13,23 +13,31 @@ export interface VisaEntry {
   code: string;
   category: string;
   description: string;
-  processingTimeMonths: { min: number; max: number };
-  costUSD: number;
-  validityYears: number;
+  /** True when the authority's terms bar reuse: every figure is null, and the display fields say to check the official page. */
+  linkOnly?: boolean;
+  processingTimeMonths: { min: number; max: number } | null;
+  costUSD: number | null;
+  validityYears: number | null;
   /** Set when each embassy sets the fee; costUSD is then one example, converted. */
   feeVaries?: { display: string } | null;
   validityVaries?: { display: string } | null;
   /** Set when no fixed processing time is published; print display instead of the range. */
   processingVaries?: { display: string } | null;
+  /** No official page states a time: processingTimeMonths is only a sort value. */
+  processingUnpublished?: boolean;
   /** Announced changes that are NOT in force yet; never the current figure. */
   pendingChanges?: { summary: string; effectiveFrom: string; status: string; sourceUrl: string; checkedAt: string }[] | null;
   fundsEvidence?: { display: string } | null;
-  pathToPR: boolean;
-  prTimelineYears?: number;
-  pointsBased: boolean;
+  /** Null: not shown, check the official page. */
+  pathToPR: boolean | null;
+  prTimelineYears?: number | null;
+  /** The official page says nothing about PR: pathToPR and prTimelineYears are null. */
+  prNotStated?: boolean;
+  /** Null: not shown, check the official page. */
+  pointsBased: boolean | null;
   officialUrl: string;
   targetGoals: string[];
-  requiresEmployerSponsor?: boolean;
+  requiresEmployerSponsor?: boolean | null;
 }
 
 export interface ChecklistDoc {
@@ -69,6 +77,7 @@ export interface VisaPath {
   blockers?: string[];
   pathToPR?: boolean;
   prTimelineYears?: number;
+  prNotStated?: boolean;
   officialUrl?: string;
   officialSource?: string;
   dataUpdatedAt?: string;
@@ -99,8 +108,9 @@ export interface CountryConfig {
   scoreDimensions: ScoreDimension[];
   cities: CityCostOfLiving[];
   drawbacks: string[];
-  prTimelineYears: number;
-  citizenshipTimelineYears: number;
+  /** Null: not shown, check the official pages. */
+  prTimelineYears: number | null;
+  citizenshipTimelineYears: number | null;
   visaCount?: number;
 }
 

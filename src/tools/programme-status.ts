@@ -1,5 +1,5 @@
 import { readOnlyAnnotations } from "../annotations.js";
-import { TOOLS } from "../contract.js";
+import { TOOLS, dataToolReply, type WorldReply } from "../contract.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { fetchJson } from "../api.js";
 import { siteUrl } from "../links.js";
@@ -29,15 +29,16 @@ export function registerProgrammeStatus(server: McpServer): void {
     name,
     { title, description, inputSchema, annotations: readOnlyAnnotations(title) },
     async ({ visa_id }) => {
-      const s = await fetchJson<Response>(
+      const s = await fetchJson<Response | WorldReply>(
         `/api/programme-status?visaId=${encodeURIComponent(visa_id)}`
       );
 
+      if ("record" in s) return dataToolReply("get_checklist", s, siteUrl);
       const lines = [
         `${s.countryFlag} ${s.countryName}: ${s.visaName} (${s.code})`,
         `Programme: ${s.displayName}`,
         `Status: ${s.status.toUpperCase()}`,
-        s.lastEventSummary ? `Latest: ${s.lastEventSummary}` : null,
+        s.lastEventSummary ? `Last recorded: ${s.lastEventSummary}` : null,
         s.lastEventAt ? `Last event: ${isoDate(s.lastEventAt)}` : null,
         s.lastCutoffScore != null ? `Last cutoff score: ${s.lastCutoffScore}` : null,
         s.nextExpected ? `Next expected: ${s.nextExpected}` : null,

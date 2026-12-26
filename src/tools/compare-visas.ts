@@ -5,6 +5,9 @@ import { fetchJson } from "../api.js";
 import type { VisaEntry } from "../types.js";
 
 interface Response {
+  /** Set, with the text to show, when a route outside the catalogue is compared. */
+  records?: unknown[];
+  error?: string;
   visas: VisaEntry[];
   deltas: {
     fastestProcessing: string;
@@ -25,6 +28,7 @@ export function registerCompareVisas(server: McpServer): void {
         `/api/compare?ids=${ids.map(encodeURIComponent).join(",")}`
       );
 
+      if (data.records) return { content: [{ type: "text", text: data.error ?? "" }], structuredContent: { records: data.records } };
       const idToVisa = new Map(data.visas.map((v) => [v.id, v]));
       const named = (id: string) => {
         const v = idToVisa.get(id);
@@ -36,10 +40,10 @@ export function registerCompareVisas(server: McpServer): void {
         ...data.visas.map(
           (v) =>
             `\n${v.countryFlag} ${v.countryName} — ${v.name} (${v.code})\n` +
-            `  Processing: ${v.processingVaries ? v.processingVaries.display : monthsText(v.processingTimeMonths.min, v.processingTimeMonths.max)}\n` +
-            `  Cost: ${v.feeVaries ? v.feeVaries.display : `$${v.costUSD} USD`}\n` +
+            `  Processing: ${v.processingVaries ? v.processingVaries.display : v.processingUnpublished ? "not published" : v.processingTimeMonths ? monthsText(v.processingTimeMonths.min, v.processingTimeMonths.max) : "check the official page"}\n` +
+            `  Cost: ${v.feeVaries ? v.feeVaries.display : v.costUSD === null ? "check the official page" : `$${v.costUSD} USD`}\n` +
             `  Validity: ${v.validityVaries ? v.validityVaries.display : `${v.validityYears} year(s)`}\n` +
-            `  Path to PR: ${v.pathToPR ? `yes${v.prTimelineYears != null ? ` (~${v.prTimelineYears}y)` : ""}` : "no"}`
+            `  Path to PR: ${v.prNotStated ? "not stated" : v.pathToPR === null ? "check the official page" : v.pathToPR ? `yes${v.prTimelineYears != null ? ` (~${v.prTimelineYears}y)` : ""}` : "no"}`
         ),
         "",
         "Deltas:",
@@ -48,7 +52,7 @@ export function registerCompareVisas(server: McpServer): void {
         `  Longest validity: ${named(data.deltas.longestValidity)}`,
         data.deltas.pathToPR.length
           ? `  Path to PR: ${data.deltas.pathToPR.map(named).join(", ")}`
-          : `  Path to PR: none of the compared options`,
+          : `  Path to PR: none of the compared options${data.visas.some((v) => v.prNotStated) ? " states one" : ""}`,
       ];
 
       return {

@@ -1,10 +1,13 @@
 import { readOnlyAnnotations } from "../annotations.js";
-import { TOOLS, coverageLines, type CoverageView } from "../contract.js";
+import { TOOLS, coverageLines, dataToolReply, type CoverageView, type WorldCountryView } from "../contract.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { fetchJson } from "../api.js";
+import { siteUrl } from "../links.js";
 import type { CountryConfig, VisaEntry } from "../types.js";
 
 interface Response {
+  /** Set, with `error`, for a country outside the catalogue. */
+  record?: WorldCountryView;
   country: CountryConfig;
   visaCount: number;
   visas: VisaEntry[];
@@ -22,13 +25,16 @@ export function registerCountryOverview(server: McpServer): void {
         `/api/country/${encodeURIComponent(country_code.toLowerCase())}`
       );
 
+      if (data.record) return dataToolReply("list_visas", { error: "", record: data.record }, siteUrl);
       const c = data.country;
       const lines = [
         `${c.flag} ${c.name} (${c.code})${c.isEUMember ? " — EU member" : ""}`,
         c.guideIntro,
         "",
         `Visa pathways supported: ${data.visaCount}`,
-        `PR after: ~${c.prTimelineYears} years · Citizenship after: ~${c.citizenshipTimelineYears} years`,
+        c.prTimelineYears === null || c.citizenshipTimelineYears === null
+          ? "PR and citizenship: check the official pages"
+          : `PR after: ~${c.prTimelineYears} years · Citizenship after: ~${c.citizenshipTimelineYears} years`,
         "",
         "Score dimensions:",
         ...c.scoreDimensions.map((s) => `  ${s.label}: ${s.score}/100`),

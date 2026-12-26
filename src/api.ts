@@ -12,7 +12,7 @@ export const API_BASE_URL =
   process.env.TRANSITA_API_URL?.replace(/\/$/, "") ?? "https://transita.app";
 
 const USER_AGENT =
-  process.env.TRANSITA_MCP_USER_AGENT ?? "transita-mcp-server/0.3.0";
+  process.env.TRANSITA_MCP_USER_AGENT ?? "transita-mcp-server/0.3.1";
 
 interface FetchJsonOptions {
   method?: "GET" | "POST";
@@ -45,7 +45,9 @@ export async function fetchJson<T>(
   if (!res.ok) {
     let detail = text;
     try {
-      const parsed = JSON.parse(text) as { error?: string };
+      const parsed = JSON.parse(text) as { error?: string; record?: unknown; records?: unknown };
+      // A country or route outside the catalogue: a full answer under a 404, for older versions of this package.
+      if (parsed?.record || parsed?.records) return parsed as T;
       if (parsed?.error) detail = parsed.error;
     } catch {
       // leave detail as raw text

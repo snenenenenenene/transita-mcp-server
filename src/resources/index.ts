@@ -52,9 +52,9 @@ export function registerResources(server: McpServer): void {
     { title: VISA_RESOURCE.title, description: VISA_RESOURCE.description, mimeType: "application/json" },
     async (uri, { id }) => {
       const visaId = Array.isArray(id) ? id[0] : String(id);
-      const data = await fetchJson<{ visa: VisaEntry }>(`/api/visa/${encodeURIComponent(visaId)}`);
+      const data = await fetchJson<{ visa: VisaEntry; record?: unknown }>(`/api/visa/${encodeURIComponent(visaId)}`);
       return {
-        contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify({ visa: data.visa }, null, 2) }],
+        contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify(data.record ? { record: data.record } : { visa: data.visa }, null, 2) }],
       };
     }
   );
